@@ -1,58 +1,231 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# AduWarga — Sistem Pengaduan Warga
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+**AduWarga** adalah aplikasi web layanan aspirasi dan pengaduan masyarakat berbasis Laravel yang menghubungkan warga secara langsung dengan pimpinan/atasan (administrator) untuk melaporkan keluhan, kerusakan fasilitas umum, maupun permasalahan lingkungan secara cepat, terstruktur, dan transparan.
 
-## About Laravel
+> **Demo Live:** [https://pengaduan-warga.hfa.my.id/](https://pengaduan-warga.hfa.my.id/)
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+---
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Fitur Utama
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+### 1. Halaman Publik
+- Menampilkan ringkasan statistik pengaduan secara *real-time* (Total Laporan, Menunggu, Diproses, dan Selesai).
+- Alur penanganan laporan yang jelas (3 tahap: Lapor, Verifikasi & Respon Atasan, Selesai).
+- Daftar transparansi pengaduan warga terkini.
 
-## Learning Laravel
+### 2. Portal Warga (`role: warga`)
+- **Autentikasi Mandiri:** Registrasi akun warga (nama lengkap, email, nomor WhatsApp, dan alamat domisili) serta login/logout.
+- **Dashboard Pengaduan Warga:** Statistik pengaduan pribadi dan filter berdasarkan status (`pending`, `proses`, `selesai`).
+- **Buat Pengaduan Baru:** Formulir pelaporan dilengkapi judul, tanggal kejadian, deskripsi lengkap, serta unggah foto bukti lapangan dengan *live preview*.
+- **Pelacakan & Detail Pengaduan:** *Timeline* progres penanganan 3 tahap, pratinjau foto bukti, tanggapan resmi dari atasan, serta fitur pembatalan laporan (selama berstatus *Menunggu*).
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+### 3. Portal Atasan / Administrator (`role: admin`)
+- **Dashboard Pimpinan:** Ringkasan statistik keseluruhan laporan, daftar antrean pengaduan prioritas yang menunggu peninjauan, dan tabel laporan masuk terbaru.
+- **Manajemen Semua Pengaduan:** Filter status dan pencarian berdasarkan judul, deskripsi, nama pelapor, email, nomor WhatsApp, maupun alamat.
+- **Tindak Lanjut & Respon:** Melihat detail lengkap laporan beserta identitas warga, tombol **Chat WhatsApp** langsung ke pelapor, pembaruan status (`pending` → `proses` → `selesai`), serta pengiriman catatan/tanggapan resmi.
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+---
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+## Teknologi yang Digunakan
 
-## Agentic Development
+| Kategori | Teknologi |
+| --- | --- |
+| **Backend** | PHP `^8.3`, Laravel `^13.17` |
+| **Frontend** | Blade Templates, Livewire `^4.4`, Tailwind CSS `^4.0`, Vanilla JavaScript |
+| **Asset Bundler** | Vite `^8.0`, `laravel-vite-plugin ^3.1`, `@tailwindcss/vite` |
+| **Database** | MySQL / MariaDB atau SQLite (Eloquent ORM & Migrations) |
+| **Testing & Quality** | Pest `^5.3`, Laravel Pint `^1.27` |
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+---
 
-```bash
-composer require laravel/boost --dev
+## Struktur Folder Project
 
-php artisan boost:install
+Struktur folder mengikuti standar arsitektur MVC resmi Laravel:
+
+```text
+pengaduan-warga/
+├── app/
+│   ├── Http/
+│   │   ├── Controllers/
+│   │   │   ├── AdminLaporanController.php   # Logika dashboard & tindak lanjut atasan
+│   │   │   ├── AuthController.php           # Login, registrasi warga, dan logout
+│   │   │   ├── Controller.php               # Base controller
+│   │   │   ├── HomeController.php           # Halaman utama & statistik publik
+│   │   │   └── WargaLaporanController.php   # CRUD pengaduan milik warga
+│   │   └── Middleware/
+│   │       └── EnsureUserRole.php           # Proteksi rute berbasis peran (admin/warga)
+│   ├── Models/
+│   │   ├── Laporan.php                      # Model laporan pengaduan & helper status
+│   │   └── User.php                         # Model pengguna (admin & warga)
+│   └── Providers/
+│       └── AppServiceProvider.php
+├── bootstrap/                               # Inisialisasi framework & registrasi middleware
+├── config/                                  # Konfigurasi aplikasi Laravel
+├── database/
+│   ├── factories/
+│   │   ├── LaporanFactory.php               # Data dummy laporan
+│   │   └── UserFactory.php                  # Data dummy user (warga & admin)
+│   ├── migrations/                          # Skema tabel users, laporans, sessions, cache, jobs
+│   └── seeders/
+│       ├── DatabaseSeeder.php               # Seeder utama
+│       ├── LaporanSeeder.php                # Seeder data contoh laporan
+│       └── UserSeeder.php                   # Seeder akun demo admin & warga
+├── public/                                  # Entry point aplikasi & aset hasil build
+├── resources/
+│   ├── css/
+│   │   └── app.css                          # Konfigurasi Tailwind CSS v4 & styling dasar
+│   ├── js/
+│   │   └── app.js                           # Interaksi UI (preview foto & auto-dismiss alert)
+│   └── views/
+│       ├── admin/
+│       │   ├── dashboard.blade.php          # Dashboard atasan/admin
+│       │   └── laporan/
+│       │       ├── index.blade.php          # Daftar & pencarian semua pengaduan
+│       │       └── show.blade.php           # Detail laporan & form tindak lanjut atasan
+│       ├── auth/
+│       │   ├── login.blade.php              # Halaman masuk
+│       │   └── register.blade.php           # Halaman pendaftaran warga
+│       ├── layouts/
+│       │   └── app.blade.php                # Layout utama aplikasi
+│       ├── warga/
+│       │   ├── create.blade.php             # Form tambah pengaduan warga
+│       │   ├── dashboard.blade.php          # Dashboard riwayat pengaduan warga
+│       │   └── show.blade.php               # Detail & timeline status pengaduan warga
+│       └── welcome.blade.php                # Halaman beranda publik
+├── routes/
+│   ├── console.php                          # Rute perintah Artisan
+│   └── web.php                              # Definisi rute web (publik, warga, admin)
+├── storage/                                 # File unggahan foto pengaduan, cache, dan log
+├── tests/
+│   ├── Feature/
+│   │   ├── ExampleTest.php
+│   │   └── PengaduanTest.php                # Pengujian fitur end-to-end (Pest)
+│   └── Unit/
+│       └── ExampleTest.php
+├── .env.example                             # Template konfigurasi environment
+├── composer.json                            # Dependensi PHP
+├── package.json                             # Dependensi Node.js & skrip Vite
+├── vite.config.js                           # Konfigurasi bundler Vite
+└── README.md                                # Dokumentasi project
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+---
 
-## Contributing
+## Prasyarat
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Pastikan perangkat Anda sudah terpasang:
+- **PHP** >= 8.3 (dengan ekstensi PDO, Mbstring, OpenSSL, Fileinfo, GD/Imagick)
+- **Composer** >= 2.x
+- **Node.js** >= 20.x & **NPM**
+- **Database** MySQL / MariaDB (atau SQLite untuk pengembangan cepat)
 
-## Code of Conduct
+---
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## Langkah Menjalankan Project
 
-## Security Vulnerabilities
+### 1. Clone Repository
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```bash
+git clone https://github.com/hammampp36-dot/pengaduan-warga.git
+cd pengaduan-warga
+```
 
-## License
+### 2. Install Dependensi PHP & JavaScript
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```bash
+composer install
+npm install
+```
+
+### 3. Konfigurasi Environment
+
+Salin file `.env.example` menjadi `.env`, lalu buat *application key*:
+
+```bash
+cp .env.example .env
+php artisan key:generate
+```
+
+Sesuaikan konfigurasi database di file `.env`. Contoh untuk **MySQL**:
+
+```env
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=pengaduan-warga
+DB_USERNAME=root
+DB_PASSWORD=
+```
+
+*(Atau gunakan `DB_CONNECTION=sqlite` dan pastikan file `database/database.sqlite` tersedia).*
+
+### 4. Migrasi Database & Seeding Data Awal
+
+```bash
+php artisan migrate --seed
+```
+
+### 5. Hubungkan Symbolic Link Storage
+
+Diperlukan agar foto bukti lapangan yang diunggah warga dapat ditampilkan di browser:
+
+```bash
+php artisan storage:link
+```
+
+### 6. Build Aset Frontend
+
+Untuk menjalankan secara produksi/stabil tanpa terminal Vite terpisah:
+
+```bash
+npm run build
+```
+
+*(Atau jalankan `npm run dev` pada terminal terpisah selama proses pengembangan aktif).*
+
+### 7. Jalankan Server Aplikasi
+
+```bash
+php artisan serve
+```
+
+Buka browser dan akses alamat berikut:
+
+```text
+http://127.0.0.1:8000
+```
+
+*(Jika menggunakan Laravel Herd, aplikasi juga otomatis dapat diakses melalui `http://pengaduan-warga.test`).*
+
+---
+
+## Akun Uji Coba (Hasil Seeder)
+
+Setelah menjalankan `php artisan migrate --seed`, akun berikut dapat langsung digunakan untuk login:
+
+| Peran | Email | Password | Hak Akses |
+| --- | --- | --- | --- |
+| **Atasan / Admin** | `admin@gmail.com` | `password` | Dashboard atasan, kelola semua laporan, ubah status & beri tanggapan |
+| **Warga Pelapor** | `warga@gmail.com` | `password` | Buat pengaduan, unggah foto bukti, dan pantau status & tanggapan |
+
+---
+
+## Menjalankan Pengujian (Testing)
+
+Project ini dilengkapi pengujian otomatis menggunakan **Pest**. Jalankan perintah berikut untuk memverifikasi seluruh fitur berjalan tanpa error:
+
+```bash
+php artisan test
+```
+
+Untuk memeriksa dan merapikan standar gaya penulisan kode PHP (Laravel Pint):
+
+```bash
+vendor/bin/pint
+```
+
+---
+
+## Lisensi
+
+Project ini bersifat *open-source* dan dirilis di bawah [MIT License](https://opensource.org/licenses/MIT).

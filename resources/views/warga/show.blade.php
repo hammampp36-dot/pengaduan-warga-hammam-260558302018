@@ -29,7 +29,7 @@
                 <div class="flex flex-wrap items-center gap-4 text-xs text-slate-500">
                     <span>Tanggal Kejadian: <strong class="text-slate-700">{{ $laporan->tanggal ? $laporan->tanggal->format('d M Y') : '-' }}</strong></span>
                     <span>&bull;</span>
-                    <span>Waktu Pengajuan: <strong class="text-slate-700">{{ $laporan->created_at->format('d M Y H:i') }}</strong></span>
+                    <span>Waktu Pengajuan: <strong class="text-slate-700">{{ $laporan->created_at ? $laporan->created_at->format('d M Y H:i') : '-' }}</strong></span>
                 </div>
             </div>
 
@@ -54,7 +54,7 @@
                         <span class="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-600 text-white text-xs">✓</span>
                         1. Laporan Masuk
                     </div>
-                    <p class="mt-1 text-xs text-emerald-700">Telah tercatat di sistem pada {{ $laporan->created_at->format('d/m/Y') }}.</p>
+                    <p class="mt-1 text-xs text-emerald-700">Telah tercatat di sistem pada {{ $laporan->created_at ? $laporan->created_at->format('d/m/Y') : '-' }}.</p>
                 </div>
 
                 <!-- Step 2 -->

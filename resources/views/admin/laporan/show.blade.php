@@ -89,7 +89,7 @@
                                         $cleanPhone = '62' . substr($cleanPhone, 1);
                                     }
                                 @endphp
-                                <a href="https://wa.me/{{ $cleanPhone }}?text=Halo%20{{ urlencode($laporan->pelapor->name) }},%20kami%20dari%20pihak%20pimpinan/petugas%20mengenai%20laporan%20pengaduan%20Anda:%20{{ urlencode($laporan->judul) }}"
+                                <a href="https://wa.me/{{ $cleanPhone }}?text=Halo%20{{ urlencode($laporan->pelapor?->name ?? 'Warga') }},%20kami%20dari%20pihak%20pimpinan/petugas%20mengenai%20laporan%20pengaduan%20Anda:%20{{ urlencode($laporan->judul) }}"
                                    target="_blank"
                                    class="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-2 py-1 text-[11px] font-bold text-white hover:bg-emerald-500 transition">
                                     Chat WA

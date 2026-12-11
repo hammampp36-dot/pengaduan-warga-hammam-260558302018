@@ -22,9 +22,9 @@ class EnsureUserRole
         }
 
         if ($user->role !== $role) {
-            // Jika admin mencoba akses area warga, perbolehkan atau arahkan
+            // Jika admin mencoba akses area warga, arahkan ke dashboard admin
             if ($user->isAdmin() && $role === 'warga') {
-                return $next($request);
+                return redirect()->route('admin.dashboard');
             }
 
             abort(403, 'Akses ditolak: Halaman ini khusus untuk peran '.strtoupper($role).'.');
