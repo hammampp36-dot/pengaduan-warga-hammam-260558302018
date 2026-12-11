@@ -126,8 +126,8 @@ Pastikan perangkat Anda sudah terpasang:
 ### 1. Clone Repository
 
 ```bash
-git clone https://github.com/hammampp36-dot/pengaduan-warga.git
-cd pengaduan-warga
+git clone https://github.com/hammampp36-dot/pengaduan-warga-hammam-260558302018.git
+cd pengaduan-warga-hammam-260558302018
 ```
 
 ### 2. Install Dependensi PHP & JavaScript
